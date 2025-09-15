@@ -1,0 +1,64 @@
+.footer {
+    background: #3c3c3f;
+    color: white;
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.9rem;
+    margin-top: auto;
+}
+
+.footer a {
+    color: #1abc9c;
+    text-decoration: none;
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}
+
+.footer-top {
+    padding-bottom: 30px;
+    border-bottom: 1px solid #3c3c3f;
+}
+
+.footer h3 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.footer p {
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.footer .footer-social a {
+    color: #fff;
+    margin: 0 10px;
+    font-size: 18px;
+    transition: color 0.3s;
+}
+
+.footer .footer-social a:hover {
+    color: #1abc9c;
+}
+
+.footer-bottom {
+    background-color: #1a252f;
+    padding: 20px 0;
+    font-size: 13px;
+}
+
+.footer-copyright {
+    text-align: left;
+}
+
+.footer-social {
+    text-align: right;
+}
+.footer-logo {
+    width: 50px; /* Ajustez la largeur selon vos besoins */
+    height: auto; /* Maintient le ratio d'aspect */
+    margin-bottom: 15px; /* Ajoute un espace sous le logo */
+    display: block; /* Centre le logo si utilisé avec margin auto */
+}

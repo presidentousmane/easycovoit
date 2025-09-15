@@ -1,0 +1,144 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Règles pour les utilisateurs
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null && request.auth.uid == userId;
+      allow delete: if false; // Empêcher la suppression des comptes
+    }
+
+    // Règles pour les trajets
+    match /trajets/{trajetId} {
+      allow read: if true; // Lecture publique pour tous
+      allow create: if request.auth != null && 
+        request.auth.uid == resource.data.conducteurId;
+      allow update: if request.auth != null && 
+        request.auth.uid == resource.data.conducteurId;
+      allow delete: if request.auth != null && 
+        request.auth.uid == resource.data.conducteurId;
+    }
+
+    // Règles pour les messages
+    match /messages/{messageId} {
+      allow read: if request.auth != null && 
+        (request.auth.uid == resource.data.senderId || 
+         request.auth.uid == resource.data.receiverId);
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.senderId;
+      allow update: if false; // Empêcher la modification des messages
+      allow delete: if request.auth != null && 
+        request.auth.uid == resource.data.senderId;
+    }
+
+    // Règles pour les réservations
+    match /reservations/{reservationId} {
+      allow read: if request.auth != null && 
+        (request.auth.uid == resource.data.passagerId || 
+         request.auth.uid == resource.data.conducteurId);
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.passagerId;
+      allow update: if request.auth != null && 
+        (request.auth.uid == resource.data.passagerId || 
+         request.auth.uid == resource.data.conducteurId);
+      allow delete: if request.auth != null && 
+        request.auth.uid == resource.data.passagerId;
+    }
+
+    // Règles pour les avis et notes
+    match /avis/{avisId} {
+      allow read: if true; // Lecture publique
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.auteurId;
+      allow update: if false; // Empêcher la modification
+      allow delete: if request.auth != null && 
+        request.auth.uid == resource.data.auteurId;
+    }
+
+    // Règles pour les notifications
+    match /notifications/{notificationId} {
+      allow read: if request.auth != null && 
+        request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.userId;
+      allow update: if request.auth != null && 
+        request.auth.uid == resource.data.userId;
+      allow delete: if request.auth != null && 
+        request.auth.uid == resource.data.userId;
+    }
+
+    // Règles pour les rapports
+    match /rapports/{rapportId} {
+      allow read: if request.auth != null && 
+        request.auth.uid == resource.data.signalantId;
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.signalantId;
+      allow update: if false; // Empêcher la modification
+      allow delete: if false; // Empêcher la suppression
+    }
+
+    // Règles pour les statistiques (lecture seule pour les admins)
+    match /statistiques/{statId} {
+      allow read: if request.auth != null && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      allow write: if false; // Aucune écriture
+    }
+
+    // Règles pour les paramètres de l'application
+    match /parametres/{paramId} {
+      allow read: if true; // Lecture publique
+      allow write: if false; // Aucune écriture
+    }
+
+    // Règles pour les logs d'activité
+    match /logs/{logId} {
+      allow read: if request.auth != null && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      allow create: if request.auth != null; // Création par tous les utilisateurs connectés
+      allow update: if false; // Empêcher la modification
+      allow delete: if false; // Empêcher la suppression
+    }
+
+    // Règles pour les conversations
+    match /conversations/{conversationId} {
+      allow read: if request.auth != null && 
+        request.auth.uid in resource.data.participants;
+      allow create: if request.auth != null && 
+        request.auth.uid in request.resource.data.participants;
+      allow update: if request.auth != null && 
+        request.auth.uid in resource.data.participants;
+      allow delete: if false; // Empêcher la suppression
+    }
+
+    // Règles pour les paiements
+    match /paiements/{paiementId} {
+      allow read: if request.auth != null && 
+        (request.auth.uid == resource.data.payeurId || 
+         request.auth.uid == resource.data.beneficiaireId);
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.payeurId;
+      allow update: if false; // Empêcher la modification
+      allow delete: if false; // Empêcher la suppression
+    }
+
+    // Règles pour les documents de vérification
+    match /verifications/{verifId} {
+      allow read: if request.auth != null && 
+        request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.userId;
+      allow update: if request.auth != null && 
+        request.auth.uid == resource.data.userId;
+      allow delete: if false; // Empêcher la suppression
+    }
+
+    // Règles par défaut - refuser tout
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
